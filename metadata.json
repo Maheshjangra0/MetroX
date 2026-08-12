@@ -1,0 +1,6 @@
+{
+  "name": "MetroX",
+  "description": "Delhi Metro transit router and navigation app with route search, station lookup, journey timeline, live navigation mode, and custom preferences.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

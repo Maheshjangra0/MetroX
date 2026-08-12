@@ -1,0 +1,45 @@
+{
+  "entities": {
+    "Station": {
+      "title": "Station",
+      "description": "Metro station data structure",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "lines": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "isInterchange": { "type": "boolean" },
+        "code": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "name", "lines"]
+    },
+    "NetworkMetric": {
+      "title": "NetworkMetric",
+      "description": "Delhi NCR metro network details and statistics",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "totalLines": { "type": "string" },
+        "dmrcStationsCount": { "type": "number" },
+        "totalNcrStationsCount": { "type": "number" },
+        "totalRouteLengthKm": { "type": "number" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "totalLines", "dmrcStationsCount", "totalNcrStationsCount", "totalRouteLengthKm"]
+    }
+  },
+  "firestore": {
+    "/stations/{stationId}": {
+      "schema": { "$ref": "#/entities/Station" },
+      "description": "Collection storing all metro station records"
+    },
+    "/networkMetrics/{metricId}": {
+      "schema": { "$ref": "#/entities/NetworkMetric" },
+      "description": "Collection storing network operational metrics"
+    }
+  }
+}

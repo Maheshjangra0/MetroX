@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStation(data) {
+      return data.keys().hasAll(['id', 'name', 'lines']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 200 &&
+        data.lines is list && data.lines.size() > 0 && data.lines.size() <= 10;
+    }
+
+    function isValidNetworkMetric(data) {
+      return data.keys().hasAll(['id', 'totalLines', 'dmrcStationsCount', 'totalNcrStationsCount', 'totalRouteLengthKm']) &&
+        data.id is string &&
+        data.totalLines is string &&
+        data.dmrcStationsCount is number &&
+        data.totalNcrStationsCount is number &&
+        data.totalRouteLengthKm is number;
+    }
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Stations collection
+    match /stations/{stationId} {
+      allow read: if true;
+      allow create: if isValidId(stationId) && isValidStation(incoming());
+      allow update: if isValidId(stationId) && isValidStation(incoming());
+      allow delete: if isSignedIn();
+    }
+
+    // Network Metrics collection
+    match /networkMetrics/{metricId} {
+      allow read: if true;
+      allow create: if isValidId(metricId) && isValidNetworkMetric(incoming());
+      allow update: if isValidId(metricId) && isValidNetworkMetric(incoming());
+      allow delete: if isSignedIn();
+    }
+  }
+}
